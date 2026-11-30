@@ -1,0 +1,23 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Unit tests
+        run: for s in services/*; do (cd "$s" && node --test); done
+      - name: Create env and validate compose file
+        run: ./scripts/setup-env.sh && docker compose config -q
+      - name: Build images
+        run: ./scripts/build-images.sh
+      - name: Start stack and run smoke test
+        run: |
+          docker compose up -d
+          for i in $(seq 1 60); do curl -fs http://localhost:8080/gateway/health && break; sleep 3; done
+          ./scripts/smoke-test.sh
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs --tail=200

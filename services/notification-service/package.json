@@ -1,0 +1,9 @@
+{
+  "name": "khyberone-notification-service",
+  "version": "1.0.0",
+  "description": "KhyberOne notification service: in-app notifications for complaint events",
+  "main": "src/index.js",
+  "scripts": { "start": "node src/index.js", "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.19.2", "jsonwebtoken": "^9.0.2", "pg": "^8.11.5" }
+}

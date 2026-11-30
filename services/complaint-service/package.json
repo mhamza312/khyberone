@@ -1,0 +1,9 @@
+{
+  "name": "khyberone-complaint-service",
+  "version": "1.0.0",
+  "description": "KhyberOne complaint service: submission, tracking, status workflow",
+  "main": "src/index.js",
+  "scripts": { "start": "node src/index.js", "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.19.2", "jsonwebtoken": "^9.0.2", "pg": "^8.11.5" }
+}

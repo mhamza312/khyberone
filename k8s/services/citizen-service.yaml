@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: citizen-service
+  namespace: khyberone
+  labels: {app: citizen-service}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: citizen-service}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: citizen-service}
+    spec:
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: citizen-service
+          image: khyberone/citizen-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4006
+          env:
+            - name: PORT
+              value: "4006"
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef: {name: khyberone-config, key: DB_HOST}
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef: {name: khyberone-config, key: DB_PORT}
+            - name: DB_NAME
+              value: citizen_db
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: {name: khyberone-secrets, key: POSTGRES_USER}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: khyberone-secrets, key: POSTGRES_PASSWORD}
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: {name: khyberone-secrets, key: JWT_SECRET}
+            - name: INTERNAL_API_KEY
+              valueFrom:
+                secretKeyRef: {name: khyberone-secrets, key: INTERNAL_API_KEY}
+            - name: NOTIFICATION_SERVICE_URL
+              valueFrom:
+                configMapKeyRef: {name: khyberone-config, key: NOTIFICATION_SERVICE_URL}
+            - name: DOCUMENT_SERVICE_URL
+              valueFrom:
+                configMapKeyRef: {name: khyberone-config, key: DOCUMENT_SERVICE_URL}
+          startupProbe:
+            httpGet: {path: /health, port: 4006}
+            periodSeconds: 3
+            failureThreshold: 40
+          livenessProbe:
+            httpGet: {path: /health, port: 4006}
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: {path: /ready, port: 4006}
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 300m, memory: 192Mi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: citizen-service
+  namespace: khyberone
+  labels: {app: citizen-service}
+spec:
+  selector: {app: citizen-service}
+  ports:
+    - name: http
+      port: 4006
+      targetPort: 4006
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: citizen-service
+  namespace: khyberone
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: citizen-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

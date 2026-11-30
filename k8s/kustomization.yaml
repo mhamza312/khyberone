@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: khyberone
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres.yaml
+  - services/auth-service.yaml
+  - services/user-service.yaml
+  - services/complaint-service.yaml
+  - services/notification-service.yaml
+  - services/citizen-service.yaml
+  - services/document-service.yaml
+  - services/admin-service.yaml
+  - frontend.yaml
+  - gateway.yaml

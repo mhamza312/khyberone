@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: khyberone
+  labels: {app: gateway}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: gateway}
+  template:
+    metadata:
+      labels: {app: gateway}
+    spec:
+      containers:
+        - name: gateway
+          image: khyberone/gateway:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: AUTH_UPSTREAM
+              value: http://auth-service.khyberone.svc.cluster.local:4001
+            - name: USER_UPSTREAM
+              value: http://user-service.khyberone.svc.cluster.local:4002
+            - name: COMPLAINT_UPSTREAM
+              value: http://complaint-service.khyberone.svc.cluster.local:4003
+            - name: NOTIFICATION_UPSTREAM
+              value: http://notification-service.khyberone.svc.cluster.local:4004
+            - name: ADMIN_UPSTREAM
+              value: http://admin-service.khyberone.svc.cluster.local:4005
+            - name: CITIZEN_UPSTREAM
+              value: http://citizen-service.khyberone.svc.cluster.local:4006
+            - name: DOCUMENT_UPSTREAM
+              value: http://document-service.khyberone.svc.cluster.local:4007
+            - name: FRONTEND_UPSTREAM
+              value: http://frontend.khyberone.svc.cluster.local:80
+          readinessProbe:
+            httpGet: {path: /gateway/health, port: 8080}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /gateway/health, port: 8080}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 300m, memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: khyberone
+  labels: {app: gateway}
+spec:
+  type: NodePort
+  selector: {app: gateway}
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      nodePort: 30080
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: gateway
+  namespace: khyberone
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: gateway
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

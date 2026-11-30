@@ -1,0 +1,236 @@
+# KhyberOne - Docker Compose stack (local development / demo)
+# Start:  docker compose up -d --build      (or: make up)
+name: khyberone
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  networks: [khyberone]
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?run ./scripts/setup-env.sh first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./scripts/setup-env.sh first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [khyberone]
+
+  auth-service:
+    <<: *service-defaults
+    build: ./services/auth-service
+    image: khyberone/auth-service:1.0.0
+    environment:
+      PORT: 4001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: auth_db
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?run ./scripts/setup-env.sh first}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?run ./scripts/setup-env.sh first}
+      USER_SERVICE_URL: http://user-service:4002
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      JWT_EXPIRES_IN: 8h
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4001/ready >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  user-service:
+    <<: *service-defaults
+    build: ./services/user-service
+    image: khyberone/user-service:1.0.0
+    environment:
+      PORT: 4002
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: user_db
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?run ./scripts/setup-env.sh first}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?run ./scripts/setup-env.sh first}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4002/ready >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  complaint-service:
+    <<: *service-defaults
+    build: ./services/complaint-service
+    image: khyberone/complaint-service:1.0.0
+    environment:
+      PORT: 4003
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: complaint_db
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?run ./scripts/setup-env.sh first}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?run ./scripts/setup-env.sh first}
+      NOTIFICATION_SERVICE_URL: http://notification-service:4004
+      DOCUMENT_SERVICE_URL: http://document-service:4007
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4003/ready >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  notification-service:
+    <<: *service-defaults
+    build: ./services/notification-service
+    image: khyberone/notification-service:1.0.0
+    environment:
+      PORT: 4004
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: notification_db
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?run ./scripts/setup-env.sh first}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?run ./scripts/setup-env.sh first}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4004/ready >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  citizen-service:
+    <<: *service-defaults
+    build: ./services/citizen-service
+    image: khyberone/citizen-service:1.0.0
+    environment:
+      PORT: 4006
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: citizen_db
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?run ./scripts/setup-env.sh first}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?run ./scripts/setup-env.sh first}
+      NOTIFICATION_SERVICE_URL: http://notification-service:4004
+      DOCUMENT_SERVICE_URL: http://document-service:4007
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4006/ready >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  document-service:
+    <<: *service-defaults
+    build: ./services/document-service
+    image: khyberone/document-service:1.0.0
+    environment:
+      PORT: 4007
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: document_db
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?run ./scripts/setup-env.sh first}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?run ./scripts/setup-env.sh first}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4007/ready >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  admin-service:
+    <<: *service-defaults
+    build: ./services/admin-service
+    image: khyberone/admin-service:1.0.0
+    environment:
+      PORT: 4005
+      JWT_SECRET: ${JWT_SECRET:?run ./scripts/setup-env.sh first}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?run ./scripts/setup-env.sh first}
+      AUTH_SERVICE_URL: http://auth-service:4001
+      USER_SERVICE_URL: http://user-service:4002
+      COMPLAINT_SERVICE_URL: http://complaint-service:4003
+      NOTIFICATION_SERVICE_URL: http://notification-service:4004
+      CITIZEN_SERVICE_URL: http://citizen-service:4006
+      DOCUMENT_SERVICE_URL: http://document-service:4007
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      complaint-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4005/ready >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    <<: *service-defaults
+    build: ./frontend
+    image: khyberone/frontend:1.0.0
+
+  gateway:
+    <<: *service-defaults
+    build: ./gateway
+    image: khyberone/gateway:1.0.0
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      complaint-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+      admin-service:
+        condition: service_healthy
+      citizen-service:
+        condition: service_healthy
+      document-service:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/gateway/health >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  khyberone:
+    driver: bridge
+
+volumes:
+  pgdata:

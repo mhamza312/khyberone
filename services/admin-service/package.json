@@ -1,0 +1,9 @@
+{
+  "name": "khyberone-admin-service",
+  "version": "1.0.0",
+  "description": "KhyberOne administration service: dashboard aggregation, user/role management, system status",
+  "main": "src/index.js",
+  "scripts": { "start": "node src/index.js", "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.19.2", "jsonwebtoken": "^9.0.2" }
+}

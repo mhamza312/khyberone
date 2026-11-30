@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: khyberone-config
+  namespace: khyberone
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  JWT_EXPIRES_IN: 8h
+  USER_SERVICE_URL: http://user-service:4002
+  AUTH_SERVICE_URL: http://auth-service:4001
+  COMPLAINT_SERVICE_URL: http://complaint-service:4003
+  NOTIFICATION_SERVICE_URL: http://notification-service:4004
+  CITIZEN_SERVICE_URL: http://citizen-service:4006
+  DOCUMENT_SERVICE_URL: http://document-service:4007

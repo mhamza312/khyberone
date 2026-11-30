@@ -1,0 +1,5 @@
+# Use whatever DNS server the platform provides (Docker's 127.0.0.11, or kube-dns in Kubernetes).
+# Upstreams are resolved at request time, so the gateway can start before the services exist
+# and keeps working when pods are rescheduled and get new IPs.
+DNS_RESOLVER="$(awk '/^nameserver/ {print $2; exit}' /etc/resolv.conf)"
+export DNS_RESOLVER

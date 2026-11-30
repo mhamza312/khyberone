@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: khyberone
+  labels: {app: user-service}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: user-service}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: user-service}
+    spec:
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: user-service
+          image: khyberone/user-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4002
+          env:
+            - name: PORT
+              value: "4002"
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef: {name: khyberone-config, key: DB_HOST}
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef: {name: khyberone-config, key: DB_PORT}
+            - name: DB_NAME
+              value: user_db
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: {name: khyberone-secrets, key: POSTGRES_USER}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: khyberone-secrets, key: POSTGRES_PASSWORD}
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: {name: khyberone-secrets, key: JWT_SECRET}
+            - name: INTERNAL_API_KEY
+              valueFrom:
+                secretKeyRef: {name: khyberone-secrets, key: INTERNAL_API_KEY}
+          startupProbe:
+            httpGet: {path: /health, port: 4002}
+            periodSeconds: 3
+            failureThreshold: 40
+          livenessProbe:
+            httpGet: {path: /health, port: 4002}
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: {path: /ready, port: 4002}
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 300m, memory: 192Mi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+  namespace: khyberone
+  labels: {app: user-service}
+spec:
+  selector: {app: user-service}
+  ports:
+    - name: http
+      port: 4002
+      targetPort: 4002
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: user-service
+  namespace: khyberone
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: user-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

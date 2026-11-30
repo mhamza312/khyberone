@@ -1,0 +1,42 @@
+# Optional (requires a CNI that enforces NetworkPolicy, e.g. Calico/Cilium).
+# Apply:  kubectl apply -f k8s/optional/network-policies.yaml
+# Result: Postgres only reachable from the four DB-backed services; backend services only reachable
+#         from the gateway and from each other; only the gateway is exposed to the outside.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-from-services-only
+  namespace: khyberone
+spec:
+  podSelector:
+    matchLabels: {app: postgres}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [auth-service, user-service, complaint-service, notification-service, citizen-service, document-service]
+      ports:
+        - port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backend-from-gateway-and-peers
+  namespace: khyberone
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [auth-service, user-service, complaint-service, notification-service, citizen-service, document-service, admin-service, frontend]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [gateway, auth-service, user-service, complaint-service, notification-service, citizen-service, document-service, admin-service]
