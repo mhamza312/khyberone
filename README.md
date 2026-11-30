@@ -1,105 +1,99 @@
 # KhyberOne – Citizen Complaint Portal
 
-**A Microservices-Based Digital Citizen Complaint Management System**
+### A Microservices-Based Digital Citizen Complaint Management Platform
 
-KhyberOne is a web-based citizen complaint management platform designed to simplify the process of submitting, tracking, and managing public complaints through a centralized digital system.
+KhyberOne is a digital citizen complaint management platform designed to simplify communication between citizens and administrative authorities. It provides a centralized system for submitting, tracking, reviewing, and managing public complaints.
 
-The platform uses a microservices architecture to provide modularity, scalability, maintainability, and independent service management.
-
----
-
-## Project Overview
-
-KhyberOne provides a digital communication channel between citizens and administrative authorities.
-
-Citizens can submit complaints, upload supporting documents, and monitor complaint progress. Administrators and authorized officers can manage complaints, review submissions, and coordinate their resolution.
-
-### Key Objectives
-
-- Digitize the citizen complaint submission process.
-- Improve complaint tracking and management.
-- Provide centralized administrative control.
-- Reduce manual paperwork and processing delays.
-- Build a scalable and maintainable cloud-ready application.
-- Implement containerization and service-based deployment.
+The project follows a **microservices architecture** and uses Docker-based containerization to support modular development, deployment, and scalability.
 
 ---
 
-## Key Features
+## Overview
+
+Traditional complaint management processes can involve paperwork, delays, and limited transparency. KhyberOne aims to improve this process by providing a centralized digital platform where citizens can submit complaints and authorized administrators can manage them efficiently.
+
+### Main Objectives
+
+- Digitize citizen complaint management.
+- Simplify complaint submission and tracking.
+- Improve communication between citizens and authorities.
+- Provide administrative complaint management.
+- Implement a modular microservices architecture.
+- Apply modern containerization and deployment practices.
+
+---
+
+## Features
 
 ### Citizen Portal
-- Citizen registration and authentication.
-- Secure login system.
-- Submit new complaints.
+- Citizen registration and login.
+- Submit complaints online.
 - Upload supporting documents.
 - Track complaint status.
-- View complaint history.
+- View submitted complaints.
 - Receive complaint-related notifications.
 
 ### Administration Portal
-- Administrative authentication.
-- Manage citizen accounts.
+- Secure administrative login.
 - Review submitted complaints.
-- Approve, reject, and process complaints.
-- Assign and manage complaint workflows.
+- Manage complaint records.
+- Process pending complaints.
+- Manage citizen accounts.
 - Monitor complaint activities.
 
-### System Features
-- Microservices-based architecture.
-- RESTful API communication.
+### Infrastructure Features
+- Microservices-based backend.
 - Centralized API Gateway.
-- PostgreSQL database integration.
+- RESTful API communication.
+- PostgreSQL database.
 - Docker containerization.
-- Service-level health checks.
+- Docker Compose orchestration.
+- Nginx-based web serving.
 - Environment-based configuration.
-- Automated service orchestration using Docker Compose.
 
 ---
 
 ## Technology Stack
 
-| Category | Technologies |
+| Component | Technology |
 |---|---|
-| Frontend | React.js, JavaScript, CSS |
-| Backend | Node.js, Express.js |
+| Frontend | React.js |
+| Backend | Node.js |
+| Framework | Express.js |
 | Database | PostgreSQL |
+| API Communication | REST APIs |
 | Architecture | Microservices |
-| API | REST APIs |
 | Containerization | Docker |
 | Orchestration | Docker Compose |
 | Web Server | Nginx |
-| Version Control | Git, GitHub |
-| Operating System | Ubuntu Linux |
+| Version Control | Git & GitHub |
+| Development Environment | Ubuntu Linux |
 
 ---
 
-## System Architecture
+## Microservices Architecture
 
-KhyberOne follows a microservices architecture in which different application responsibilities are handled by independent services.
+KhyberOne separates its application functionality into independent services.
 
-### Core Services
-
-| Service | Responsibility |
+| Service | Description |
 |---|---|
-| Frontend | Citizen and administrative user interface |
-| API Gateway | Centralized API routing |
+| Frontend | User interface for citizens and administrators |
+| Gateway | API routing and request management |
 | Auth Service | Authentication and authorization |
 | User Service | User account management |
 | Citizen Service | Citizen-related operations |
-| Complaint Service | Complaint submission and management |
-| Admin Service | Administrative operations |
-| Document Service | Document and file management |
-| Notification Service | Complaint-related notifications |
-| PostgreSQL | Persistent database storage |
-
-Each service is containerized and managed through Docker Compose.
+| Complaint Service | Complaint submission and processing |
+| Admin Service | Administrative management |
+| Document Service | Document and file handling |
+| Notification Service | Notification management |
+| PostgreSQL | Database storage |
 
 ---
 
 ## Project Structure
 
 ```text
-KhyberOne-Citizen-portal/
+KhyberOne/
 │
 ├── frontend/
 │
@@ -134,83 +128,77 @@ KhyberOne-Citizen-portal/
 └── README.md
 ```
 
-*Note: The directory structure above represents the main project components. Actual files may vary.*
-
 ---
 
-## Installation and Setup
+## Getting Started
 
 ### Prerequisites
 
-Install the following tools before running the project:
+Make sure the following tools are installed:
 
 - Ubuntu Linux
 - Git
 - Docker Engine
 - Docker Compose
 
-Verify installations:
+Verify the installations:
 
 ```bash
+git --version
 docker --version
 docker compose version
-git --version
 ```
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/mhamza312/KhyberOne-Citizen-portal.git
+git clone https://github.com/mhamza312/KhyberOne.git
 ```
 
-Navigate into the project:
+### 2. Navigate to the Project
 
 ```bash
-cd KhyberOne-Citizen-portal
+cd KhyberOne
 ```
 
-### 2. Configure Environment Variables
+### 3. Configure Environment Variables
 
-Run the environment setup script if provided:
+If the environment setup script is available, execute:
 
 ```bash
 chmod +x scripts/setup-env.sh
 ./scripts/setup-env.sh
 ```
 
-Configure the required environment variables in your `.env` file.
+Configure the required environment variables in the generated `.env` file.
 
-**Important:** Never upload your actual `.env` file, database passwords, API keys, or other sensitive credentials to GitHub.
+**Security Notice:** Never upload your actual `.env` file, database passwords, API keys, or other sensitive credentials to GitHub.
 
-### 3. Build and Start Services
-
-Run:
+### 4. Build and Start the Application
 
 ```bash
 docker compose up -d --build
 ```
 
-This builds the application images and starts the configured containers.
-
-### 4. Check Running Containers
+### 5. Check Running Services
 
 ```bash
 docker compose ps
 ```
 
-### 5. View Application Logs
+### 6. View Application Logs
 
 ```bash
 docker compose logs -f
 ```
 
-To check a specific service:
+To inspect a particular service:
 
 ```bash
 docker compose logs -f auth-service
 ```
 
-### 6. Stop the Application
+### 7. Stop the Application
 
 ```bash
 docker compose down
@@ -220,93 +208,54 @@ docker compose down
 
 ## Application Access
 
-Once the containers are running successfully, access the application through the configured frontend address.
-
-For example:
+After successfully starting the containers, open the frontend using the configured local port.
 
 ```text
 http://localhost:PORT
 ```
 
-Replace `PORT` with the frontend port configured in your Docker Compose file.
+Replace `PORT` with the frontend port defined in `docker-compose.yml`.
 
 ---
 
-## Docker Management Commands
+## Docker Commands Reference
 
-Start services:
-
-```bash
-docker compose up -d
-```
-
-Rebuild services:
-
-```bash
-docker compose up -d --build
-```
-
-Check containers:
-
-```bash
-docker ps
-```
-
-View logs:
-
-```bash
-docker compose logs -f
-```
-
-Restart services:
-
-```bash
-docker compose restart
-```
-
-Stop and remove containers:
-
-```bash
-docker compose down
-```
+| Command | Purpose |
+|---|---|
+| `docker compose up -d` | Start application services |
+| `docker compose up -d --build` | Build and start services |
+| `docker compose ps` | Check service status |
+| `docker compose logs -f` | View application logs |
+| `docker compose restart` | Restart services |
+| `docker compose down` | Stop and remove containers |
+| `docker images` | List Docker images |
+| `docker ps` | List running containers |
 
 ---
 
-## Security Considerations
+## Future Improvements
 
-- Environment variables are used for sensitive configuration.
-- Authentication and authorization are handled through dedicated services.
-- Database credentials should remain private.
-- Services communicate through configured internal networking.
-- Production deployments should use HTTPS.
-- Access to administrative functionality should be restricted to authorized users.
-
----
-
-## Future Enhancements
-
-- Kubernetes-based container orchestration.
-- CI/CD pipeline integration.
-- Cloud infrastructure deployment.
-- Automated monitoring and logging.
-- Advanced role-based access control.
-- Improved application security.
-- Automated backup and recovery.
-- Performance optimization and scalability improvements.
+- Kubernetes deployment.
+- CI/CD pipeline automation.
+- Cloud infrastructure integration.
+- Monitoring and centralized logging.
+- Enhanced security and access control.
+- Automated database backups.
+- Improved scalability and performance.
 
 ---
 
-## Project Goals
+## Learning Outcomes
 
-This project demonstrates the practical implementation of:
+This project demonstrates practical implementation of:
 
-- Microservices architecture.
-- Backend API development.
-- Database integration.
-- Docker containerization.
-- Linux-based application deployment.
+- Software architecture and microservices.
+- Backend development and REST API integration.
+- Relational database management.
+- Docker and containerization.
+- Linux server administration.
+- Application deployment and orchestration.
 - Cloud-native infrastructure concepts.
-- Service orchestration and management.
 
 ---
 
@@ -317,10 +266,12 @@ This project demonstrates the practical implementation of:
 Software Engineering Student  
 Abdul Wali Khan University Mardan
 
-**GitHub:** https://github.com/mhamza312
+GitHub: [@mhamza312](https://github.com/mhamza312)
+
+**Repository:** [KhyberOne](https://github.com/mhamza312/KhyberOne)
 
 ---
 
 ## License
 
-This project is developed for academic and educational purposes.
+Developed for academic and educational purposes.
